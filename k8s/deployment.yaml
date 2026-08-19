@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: servicio-rh
+  namespace: demo-cncf
+  labels:
+    # ESTE label es el que Backstage usa para asociar los pods al componente.
+    # Debe coincidir EXACTO con la annotation backstage.io/kubernetes-id.
+    backstage.io/kubernetes-id: servicio-rh
+    app: servicio-rh
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: servicio-rh
+  template:
+    metadata:
+      labels:
+        app: servicio-rh
+        backstage.io/kubernetes-id: servicio-rh
+    spec:
+      containers:
+        - name: app
+          image: registry.digitalocean.com/cncf-demo/servicio-rh:latest
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
